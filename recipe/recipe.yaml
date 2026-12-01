@@ -33,7 +33,13 @@ build:
 
 requirements:
   build:
-    - ${{ compiler('go-cgo') }}
+    # go's cgo builds carry a run_constraint on the pinning's C compiler
+    # (gcc 15 for go >=1.27), but nvcc 12.x only supports gcc <=14. Use the
+    # nocgo toolchain there; ollama's cmake forces CGO_ENABLED=1 and cgo
+    # picks up $CC/$CXX from the conda gcc 14 activation.
+    - if: cuda and match(cuda_compiler_version, "<13")
+      then: ${{ compiler('go-nocgo') }}
+      else: ${{ compiler('go-cgo') }}
     - cmake
     - make
     - go-licenses ~= 1.6
@@ -54,6 +60,8 @@ requirements:
       then:
         - cuda-version ==${{ cuda_compiler_version }}
         - libcublas-dev
+        # ggml-cuda includes nvml.h (NVML itself is dlopen'ed at runtime)
+        - cuda-nvml-dev
   ignore_run_exports:
     from_package:
       - if: cuda
@@ -64,6 +72,12 @@ tests:
         then: HOME=/tmp ollama --version  # ollama panics if $HOME is unset (upstream regression in v0.20.7)
       - if: win
         then: ollama --version
+  - if: osx and arm64
+    then:
+      package_contents:
+        files:
+          - lib/ollama/mlx_metal_v3/libmlxc.dylib
+          - lib/ollama/mlx_metal_v4/libmlxc.dylib
 
 about:
   homepage: https://ollama.com/
