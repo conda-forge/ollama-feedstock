@@ -1,5 +1,5 @@
 context:
-  version: "0.40.23"
+  version: "0.40.24"
   cuda: ${{ "true" if cuda_compiler_version != "None" else "" }}
   cuda_build_string: cuda_${{ cuda_compiler_version | version_to_buildstring }}
   string_prefix: ${{ cuda_build_string if cuda else "cpu_" }}
@@ -11,7 +11,7 @@ package:
 
 source:
   url: https://github.com/ollama/ollama/archive/refs/tags/v${{ version }}.tar.gz
-  sha256: 07ad55469f99aa93b317091c945247d83548753b12bf070af94ef45a4c4cba48
+  sha256: 50ccda486529e8e7295378f477c52b7b1c1446fd41c77b9b8ac6f9ed6af4d76d
   patches:
     - 0001-cmake-forward-cross-compilation-vars.patch
 
